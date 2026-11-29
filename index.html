@@ -8,7 +8,7 @@
 <meta name="keywords" content="銀白髮,銀髮怎麼染,黑髮變銀髮,白金髮,漂髮,漂髮幾次,紫洗,紫色洗髮精,補色,調色,染回黑髮,染髮注意事項,染髮過敏測試,今日限定">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://stwater20.github.io/Hair-coloring/">
-<meta name="theme-color" content="#eeeae2">
+<meta name="theme-color" content="#f4efe6">
 
 <meta property="og:type" content="article">
 <meta property="og:locale" content="zh_TW">
@@ -29,8 +29,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=5">
 
 <script type="application/ld+json">
 {
@@ -110,18 +110,13 @@
   <div class="hero-grid">
     <h1 id="heroTitle" class="hero-title"><span>一夜銀白</span><span>今日限定</span></h1>
     <figure class="plate hero-plate">
-      <canvas id="hairCanvas" aria-label="互動頭髮畫布：用滑鼠或手指刷過黑髮，把它漂成銀白色" role="img"></canvas>
-      <div class="stamp" id="unlockBadge" role="status" hidden><span>今日</span><span>限定</span></div>
-      <div class="plate-meter" aria-hidden="true"><span id="bleachFill"></span></div>
-      <figcaption>
-        <span><b>圖 1</b>　用滑鼠或手指刷過頭髮。它會照真實漂髮的順序褪色：紅棕、橙、黃，最後才是銀。</span>
-        <span class="plate-stat" aria-live="polite">漂白 <b id="bleachPct">0%</b><button class="text-btn" id="dyeBackBtn" type="button" hidden>染回黑髮 ↺</button></span>
-      </figcaption>
+      <canvas id="swatchCanvas" role="img" aria-label="髮色色票：從原生黑髮 1 度，一路漂到 10 度淡黃，最後上紫色調成為銀白"></canvas>
+      <figcaption><span><b>圖 1</b>　從黑到銀的色票。每一束是漂到該度數時實際會看到的顏色，最後一束是上了紫色調的銀白。</span></figcaption>
     </figure>
     <div class="hero-text">
-      <p class="kicker">銀髮研究所　第一號</p>
+      <p class="kicker"><svg class="sprig" viewBox="0 0 120 60" aria-hidden="true"><path d="M4 52 C30 44 60 34 116 8" /><path d="M28 45 C24 34 30 26 40 22 C42 32 38 40 28 45Z"/><path d="M48 38 C46 26 54 18 64 16 C64 26 58 34 48 38Z"/><path d="M68 30 C68 19 76 12 86 11 C85 21 78 28 68 30Z"/><path d="M38 41 C46 48 56 50 64 46 C58 40 48 38 38 41Z"/><path d="M60 33 C68 40 78 41 86 37 C80 31 70 30 60 33Z"/></svg>銀髮研究所　Vol.01</p>
       <p class="lede">銀白是最難染的髮色。它不是塗上去的，是先把黑色一層層拿掉，再用紫色把剩下的黃壓平。隔天想回到黑髮，又是另一門學問。</p>
-      <p class="lede">這一頁讓你自己動手試。</p>
+      <p class="lede">泡杯咖啡，慢慢看懂從黑到銀的每一步。</p>
       <div class="hero-actions">
         <a class="btn btn-ink" href="#levels">從漂髮層次開始</a>
         <a class="link" href="#guide">直接讀攻略 →</a>
@@ -130,15 +125,12 @@
   </div>
 </section>
 
-<div class="chart-strip" aria-hidden="true">
-  <div><i style="--c:#100c0b"></i>1</div><div><i style="--c:#1e1410"></i>2</div><div><i style="--c:#3b1d14"></i>3</div><div><i style="--c:#5e2716"></i>4</div><div><i style="--c:#8a3a1a"></i>5</div><div><i style="--c:#b45a22"></i>6</div><div><i style="--c:#cf8233"></i>7</div><div><i style="--c:#e0ad55"></i>8</div><div><i style="--c:#ebcf8a"></i>9</div><div><i style="--c:#f2e6c2"></i>10</div><div class="cs-silver"><i style="--c:#dfe1e6"></i>+紫</div>
-</div>
 
 <!-- FACTS -->
 <section class="section news" id="facts" aria-labelledby="factsTitle">
   <div class="wrap">
     <header class="sec-head reveal">
-      <p class="sec-no"><span>壹</span>先搞懂</p>
+      <p class="sec-no"><span>01</span>先搞懂</p>
       <h2 id="factsTitle">銀白髮，為什麼是最難染的顏色？</h2>
       <p class="sec-sub">很多人以為銀色是「染上去」的，其實它是先把顏色拿掉，再微調出來的。先看四個關鍵事實。</p>
     </header>
@@ -175,7 +167,7 @@
 <section class="section levels" id="levels" aria-labelledby="levelsTitle">
   <div class="wrap">
     <header class="sec-head reveal">
-      <p class="sec-no"><span>貳</span>漂髮層次</p>
+      <p class="sec-no"><span>02</span>漂髮層次</p>
       <h2 id="levelsTitle">漂髮層次儀：黑髮到銀白，要爬幾階？</h2>
       <p class="sec-sub">髮色用「度數」表示，1 度最黑，10 度最淺。拖動滑桿，看看頭髮被漂淺時會經過哪些顏色。</p>
     </header>
@@ -225,7 +217,7 @@
 <section class="section toner" id="toner" aria-labelledby="tonerTitle">
   <div class="wrap">
     <header class="sec-head reveal">
-      <p class="sec-no"><span>參</span>補色</p>
+      <p class="sec-no"><span>03</span>補色</p>
       <h2 id="tonerTitle">黃色退散術：為什麼銀髮要靠「紫色」？</h2>
       <p class="sec-sub">漂到最淺的頭髮其實是淡黃色，不是銀色。設計師會用色相環上的「對面那個顏色」把它中和掉。</p>
     </header>
@@ -246,8 +238,8 @@
           <div class="mix-plus" aria-hidden="true">+</div>
           <div class="mix-toner" id="mixToner"></div>
           <div class="mix-eq" aria-hidden="true">=</div>
-          <p class="mix-cap">漂後 10 度</p><span></span><p class="mix-cap">紫色調</p><span></span><p class="mix-cap mix-out" id="mixLabel">偏黃</p>
           <div class="mix-result" id="mixResult"></div>
+          <p class="mix-cap">漂後 10 度</p><span></span><p class="mix-cap">紫色調</p><span></span><p class="mix-cap mix-out" id="mixLabel">偏黃</p>
         </div>
         <label class="range-label" for="tonerRange">紫色調強度：<b id="tonerVal">0</b>%</label>
         <input type="range" id="tonerRange" min="0" max="100" value="0">
@@ -266,7 +258,7 @@
 <section class="section timeline" id="timeline" aria-labelledby="tlTitle">
   <div class="wrap">
     <header class="sec-head reveal">
-      <p class="sec-no"><span>肆</span>二十四小時</p>
+      <p class="sec-no"><span>04</span>二十四小時</p>
       <h2 id="tlTitle">一天兩次染：銀白髮的 24 小時</h2>
       <p class="sec-sub">往下捲，看一頭黑髮如何變銀、再變回黑。這是一般專業流程的示意，時間依髮質與設計師判斷調整。</p>
     </header>
@@ -337,7 +329,7 @@
 <section class="section quiz" id="quiz" aria-labelledby="quizTitle">
   <div class="wrap narrow">
     <header class="sec-head reveal">
-      <p class="sec-no"><span>伍</span>自我診斷</p>
+      <p class="sec-no"><span>05</span>自我診斷</p>
       <h2 id="quizTitle">你也能染銀白髮嗎？30 秒可行性診斷</h2>
       <p class="sec-sub">回答 5 題，看看你適合直接挑戰銀髮、分階段進行，還是先用一日噴霧過過癮。</p>
     </header>
@@ -371,7 +363,7 @@
 
     <div class="prose">
       <header class="sec-head">
-        <p class="sec-no"><span>陸</span>完整攻略</p>
+        <p class="sec-no"><span>06</span>完整攻略</p>
         <h2 id="guideTitle">銀白髮染髮全攻略：技巧、元素與注意事項</h2>
         <p class="byline">今日限定銀髮研究所・更新於 <time datetime="2026-11-29">2026 年 11 月 29 日</time>・閱讀約 8 分鐘</p>
       </header>
@@ -493,7 +485,7 @@
 <section class="section card-gen" id="card" aria-labelledby="cardTitle">
   <div class="wrap">
     <header class="sec-head reveal">
-      <p class="sec-no"><span>柒</span>髮色卡</p>
+      <p class="sec-no"><span>07</span>髮色卡</p>
       <h2 id="cardTitle">做一張你的「今日限定髮色卡」</h2>
       <p class="sec-sub">選一個顏色、寫上名字，下載後分享到限動，加上 #今日限定銀髮 一起玩。</p>
     </header>
@@ -534,12 +526,12 @@
 
 <footer class="footer">
   <div class="wrap">
-    <p class="foot-brand">今日限定<b>銀髮研究所</b></p>
+    <p class="foot-brand"><svg class="sprig" viewBox="0 0 120 60" aria-hidden="true"><path d="M4 52 C30 44 60 34 116 8" /><path d="M28 45 C24 34 30 26 40 22 C42 32 38 40 28 45Z"/><path d="M48 38 C46 26 54 18 64 16 C64 26 58 34 48 38Z"/><path d="M68 30 C68 19 76 12 86 11 C85 21 78 28 68 30Z"/><path d="M38 41 C46 48 56 50 64 46 C58 40 48 38 38 41Z"/><path d="M60 33 C68 40 78 41 86 37 C80 31 70 30 60 33Z"/></svg>今日限定<b>銀髮研究所</b></p>
     <p>本站為美髮知識與互動網站，非任何品牌業配。染髮知識僅供參考，實際操作請洽專業設計師；有皮膚疾病或過敏史，請先諮詢醫師。</p>
     <p class="foot-meta">© 2026 今日限定銀髮研究所</p>
   </div>
 </footer>
 
-<script src="main.js?v=3" defer></script>
+<script src="main.js?v=5" defer></script>
 </body>
 </html>
