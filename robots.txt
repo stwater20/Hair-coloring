@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://stwater20.github.io/Hair-coloring/sitemap.xml
+Sitemap: https://hair.sectools.tw/sitemap.xml
