@@ -28,18 +28,29 @@
   $$('.reveal').forEach(el => revealObs.observe(el));
 
   // =========================================================
-  // HERO: paintable hair curtain
+  // HERO: paintable long hair, seen from behind
   // =========================================================
   const canvas = $('#hairCanvas');
   const ctx = canvas.getContext('2d');
-  const SEG = 18;
-  const PALETTE = ['#342a24', '#3b1d14', '#7a3519', '#b45a22', '#d8963e', '#ecd08a', '#e4e5e4', '#f7f9fd'];
-  const LEVELS_N = PALETTE.length - 1;
-  const WIDTHS = [1, 1.6, 2.6];
-  let W = 0, H = 0, dpr = 1, strands = [], time = 0, running = true;
+  const SEG = 28, DOME = 10;           // points per strand / how many sit on the scalp
+  // per bleach stage: [shadow, base, mid, highlight]
+  const SHADES = [
+    ['#0b0908', '#1b1512', '#2c231e', '#5e4c40'],
+    ['#1c0e0a', '#3b1d14', '#55291b', '#86492f'],
+    ['#3e1a0d', '#7a3519', '#974522', '#c66e40'],
+    ['#6e3412', '#b45a22', '#c9733a', '#eda46a'],
+    ['#8a5a1e', '#d8963e', '#e6ad5c', '#f8d596'],
+    ['#9c8650', '#e2c886', '#efdca6', '#fff5d4'],
+    ['#868a92', '#c3c6cc', '#dadde2', '#ffffff'],
+    ['#8f949c', '#d0d3d8', '#e8eaed', '#ffffff'],
+  ];
+  const LV = SHADES.length - 1;
+  const WIDTH = [2.1, 1.6, 1.1, 0.6];
+  let W = 0, H = 0, dpr = 1, strands = [], time = 0, running = true, hd = null;
   let unlocked = false, dyeingBack = false, frame = 0;
-  const pointer = { x: -9999, y: -9999, on: false };
+  const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, on: false, amt: 0, r: null };
   const sparks = [];
+  const PX = new Float32Array(SEG), PY = new Float32Array(SEG), PF = new Float32Array(SEG);
 
   function buildStrands() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -47,92 +58,133 @@
     W = w; H = h; dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.round(clamp(W / 3, 110, 440));
-    strands = Array.from({ length: count }, (_, i) => {
-      const u = (i + Math.random()) / count;
-      const edge = Math.abs(u - 0.5) * 2; // longer at sides
-      return {
-        x0: -W * 0.04 + u * W * 1.08,
-        top: -30 - Math.random() * 30,
-        len: H * (0.68 + edge * 0.22 + Math.random() * 0.18),
-        w: Math.random() < 0.15 ? 2 : Math.random() < 0.5 ? 1 : 0,
-        phase: Math.random() * Math.PI * 2,
-        amp: 5 + Math.random() * 14,
-        curl: (Math.random() - 0.5) * 60,
-        s: new Float32Array(SEG + 1),
-        ox: new Float32Array(SEG + 1),
-      };
-    });
+    const R = Math.min(W * 0.29, H * 0.2);
+    const top = H * 0.08;
+    hd = { cx: W / 2, cy: top + R * 1.05, R, L: H * 0.99 - (top + R * 1.05) };
+    const locks = Math.round(clamp(W / 7, 40, 72));
+    const perLock = W < 500 ? 7 : 10;
+    strands = [];
+    for (let l = 0; l < locks; l++) {
+      const a0 = -1 + 2 * (l + 0.5) / locks;
+      const lock = { a: a0, phase: Math.random() * 6.28, wave: 3 + Math.random() * 6, tip: (Math.random() - 0.5) * 0.14, len: 0.8 + Math.random() * 0.2 };
+      for (let j = 0; j < perLock; j++) {
+        strands.push({
+          a: clamp(a0 + (Math.random() - 0.5) * (2 / locks) * 1.5, -1.03, 1.03),
+          lock,
+          len: lock.len * (0.88 + Math.random() * 0.14),
+          thin: Math.random() < 0.45,
+          tone: (Math.random() - 0.5) * 0.45,
+          crown: (Math.random() - 0.5) * R * 0.14,
+          s: new Float32Array(SEG), ox: new Float32Array(SEG), oy: new Float32Array(SEG),
+        });
+      }
+    }
+    // sides first, so strands near the middle overlap them like real hair
+    strands.sort((p, q) => Math.abs(q.a) - Math.abs(p.a));
     unlocked = false;
   }
 
-  function paintAt(x, y, r, amt) { pointer.x = x; pointer.y = y; pointer.amt = amt; pointer.r = r; }
+  // position of point k of a strand; also writes how far down the fall it is
+  function place(st, k, t) {
+    const { cx, cy, R, L } = hd, a = st.a;
+    if (k < DOME) {
+      const phi = (k / (DOME - 1)) * Math.PI / 2;      // crown -> widest point
+      const sx = Math.sin(phi);
+      PX[k] = cx + a * R * sx + st.crown * (1 - sx);
+      PY[k] = cy - R * 1.05 * Math.cos(phi);
+      PF[k] = -1 + k / (DOME - 1);                     // negative = on the scalp
+      return;
+    }
+    const f = ((k - DOME + 1) / (SEG - DOME)) * st.len;
+    const sm = Math.min(1, Math.max(0, (f - 0.1) / 0.4)), flare = 1 + 0.06 * f + 0.26 * sm * sm * (3 - 2 * sm);
+    const sway = Math.sin(st.lock.phase + f * 5 + t * 0.6) * st.lock.wave * f;
+    let x = cx + a * R * flare + sway;
+    const lockX = cx + st.lock.a * R * flare + sway + st.lock.tip * R * f;
+    const clump = Math.max(0, (f - 0.4) / 0.6);
+    x += (lockX - x) * clump * 0.7;
+    x -= Math.exp(-((f - 0.14) ** 2) / 0.008) * 0.07 * a * R;   // tuck in at the nape
+    PX[k] = x; PY[k] = cy + f * L; PF[k] = f;
+  }
+
+  // 0 (shadow) .. 3 (highlight)
+  function shadeOf(st, k) {
+    const a = st.a, f = PF[k];
+    let s = 1.35 - 0.9 * a * a + st.tone;
+    if (f < 0) {                                         // sheen ring on the crown
+      const phi = (f + 1) * Math.PI / 2;
+      s += 1.5 * Math.exp(-((phi - 0.62 - 0.45 * a * a) ** 2) / 0.03) * (1 - 0.45 * Math.abs(a));
+    } else {
+      s += 1.0 * Math.exp(-((f - 0.24 - 0.1 * a * a - 0.02 * Math.sin(a * 5)) ** 2) / 0.004) * (1 - 0.4 * Math.abs(a));
+      s -= 0.9 * f;
+    }
+    return Math.max(0, Math.min(3, Math.round(s)));
+  }
 
   function step() {
     if (!reduceMotion) time += 0.016;
     ctx.clearRect(0, 0, W, H);
-    const R = pointer.r || (W < 700 ? 60 : 85);
+    const R = pointer.r || (W < 700 ? 56 : 72);
     const amt = pointer.on ? (pointer.amt || 0.09) : 0;
-    const buckets = new Map();
+    const buckets = new Map(), mass = new Path2D();
     let total = 0;
 
     for (const st of strands) {
-      let px = 0, py = 0;
-      for (let k = 0; k <= SEG; k++) {
-        const f = k / SEG;
-        const y = st.top + f * st.len;
-        const bx = st.x0 + Math.sin(time * 0.9 + st.phase + f * 2.4) * st.amp * f + st.curl * f * f;
-        const dx = bx - pointer.x, dy = y - pointer.y;
+      for (let k = 0; k < SEG; k++) {
+        place(st, k, time);
+        const stiff = k < DOME ? 0.15 : Math.min(1, 0.35 + PF[k] * 1.4);
+        const dx = PX[k] + st.ox[k] - pointer.x, dy = PY[k] + st.oy[k] - pointer.y;
         const d = Math.hypot(dx, dy);
-        let target = 0;
-        if (d < R * 1.6) {
-          const p = 1 - d / (R * 1.6);
-          target = (dx >= 0 ? 1 : -1) * p * 34 * (0.3 + f);
-          if (amt && d < R) st.s[k] = Math.min(1, st.s[k] + amt * (1 - d / R) * (0.6 + Math.random() * 0.6));
+        if (d < R && pointer.on) {
+          const p = 1 - d / R;
+          st.ox[k] = clamp(st.ox[k] + pointer.vx * 0.22 * p * stiff, -26, 26);
+          st.oy[k] = clamp(st.oy[k] + pointer.vy * 0.08 * p * stiff, -10, 10);
+          if (amt) st.s[k] = Math.min(1, st.s[k] + amt * p * (0.6 + Math.random() * 0.6));
         }
         if (dyeingBack) st.s[k] = Math.max(0, st.s[k] - 0.018);
-        st.ox[k] += (target - st.ox[k]) * 0.12;
-        const x = bx + st.ox[k];
+        st.ox[k] *= 0.93; st.oy[k] *= 0.9;
+        PX[k] += st.ox[k]; PY[k] += st.oy[k];
         total += st.s[k];
         if (k > 0) {
-          const lv = Math.round(((st.s[k - 1] + st.s[k]) / 2) * LEVELS_N);
-          const key = st.w * 10 + lv;
+          const lv = Math.round(((st.s[k - 1] + st.s[k]) / 2) * LV);
+          const sh = shadeOf(st, k);
+          const frac = k / SEG;
+          let wi = frac < 0.5 ? 0 : frac < 0.72 ? 1 : frac < 0.88 ? 2 : 3;
+          if (st.thin) wi = Math.min(3, wi + 1);
+          const key = sh * 1000 + lv * 10 + wi;
           let path = buckets.get(key);
           if (!path) { path = new Path2D(); buckets.set(key, path); }
-          path.moveTo(px, py); path.lineTo(x, y);
-          if (lv === LEVELS_N && amt && Math.random() < 0.004) sparks.push({ x, y, life: 1, r: 1 + Math.random() * 2 });
+          path.moveTo(PX[k - 1], PY[k - 1]); path.lineTo(PX[k], PY[k]);
+          if (frac < 0.8) { mass.moveTo(PX[k - 1], PY[k - 1]); mass.lineTo(PX[k], PY[k]); }
+          if (lv === LV && sh === 3 && amt && Math.random() < 0.01) sparks.push({ x: PX[k], y: PY[k], life: 1, r: 0.8 + Math.random() * 1.4 });
         }
-        px = x; py = y;
       }
     }
 
+    // dense under-layer so the hair reads as a mass, not lines
+    const pct = total / (strands.length * SEG);
+    const base = SHADES[Math.round(Math.min(1, pct * 1.1) * LV)][0];
+
     ctx.lineCap = 'round';
-    for (const [key, path] of buckets) {
-      const lv = key % 10, w = WIDTHS[(key - lv) / 10];
-      ctx.strokeStyle = PALETTE[lv];
-      ctx.globalAlpha = lv === 0 ? 0.92 : 1;
-      ctx.lineWidth = w;
-      ctx.stroke(path);
-    }
-    ctx.globalAlpha = 1;
+    ctx.strokeStyle = base; ctx.lineWidth = 6; ctx.globalAlpha = 0.75;
+    ctx.stroke(mass); ctx.globalAlpha = 1;
 
-    // sheen band
-    const g = ctx.createLinearGradient(0, H * 0.18, 0, H * 0.34);
-    g.addColorStop(0, 'rgba(255,255,255,0)');
-    g.addColorStop(0.5, 'rgba(255,255,255,0.06)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g; ctx.fillRect(0, H * 0.18, W, H * 0.16);
+    ctx.lineCap = 'round';
+    [...buckets.keys()].sort((p, q) => p - q).forEach(key => {
+      const sh = Math.floor(key / 1000), lv = Math.floor((key % 1000) / 10), wi = key % 10;
+      ctx.strokeStyle = SHADES[lv][sh];
+      ctx.lineWidth = WIDTH[wi];
+      ctx.stroke(buckets.get(key));
+    });
 
-    // sparkles
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i];
-      s.life -= 0.02; s.y -= 0.3;
+      s.life -= 0.025;
       if (s.life <= 0) { sparks.splice(i, 1); continue; }
       ctx.fillStyle = `rgba(255,255,255,${s.life})`;
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * s.life * 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * s.life * 1.5, 0, Math.PI * 2); ctx.fill();
     }
 
-    const pct = total / (strands.length * (SEG + 1));
+    pointer.vx *= 0.6; pointer.vy *= 0.6;
     if (++frame % 6 === 0) updateHud(pct);
     if (dyeingBack && pct < 0.002) dyeingBack = false;
   }
@@ -146,7 +198,6 @@
       unlocked = true;
       badge.hidden = false;
       requestAnimationFrame(() => badge.classList.add('show'));
-      dyeBtn.hidden = false;
       setTimeout(() => badge.classList.remove('show'), 3800);
     }
     if (v > 25) dyeBtn.hidden = false;
@@ -163,27 +214,30 @@
   }
 
   const rectPos = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  function movePointer(x, y, amt) {
+    if (pointer.x > -9000) { pointer.vx = pointer.vx * 0.5 + (x - pointer.x) * 0.5; pointer.vy = pointer.vy * 0.5 + (y - pointer.y) * 0.5; }
+    pointer.x = x; pointer.y = y; pointer.on = true; pointer.amt = amt;
+  }
   canvas.addEventListener('pointermove', e => {
     const [x, y] = rectPos(e);
-    pointer.x = x; pointer.y = y; pointer.on = true; pointer.amt = e.pointerType === 'mouse' ? 0.1 : 0.16;
     pointer.r = null;
+    movePointer(x, y, e.pointerType === 'mouse' ? 0.1 : 0.16);
   });
-  canvas.addEventListener('pointerdown', e => { const [x, y] = rectPos(e); paintAt(x, y, null, 0.16); pointer.on = true; });
-  const off = () => { pointer.on = false; pointer.x = pointer.y = -9999; };
+  canvas.addEventListener('pointerdown', e => { const [x, y] = rectPos(e); movePointer(x, y, 0.16); });
+  const off = () => { pointer.on = false; pointer.x = pointer.y = -9999; pointer.vx = pointer.vy = 0; };
   canvas.addEventListener('pointerleave', off);
   canvas.addEventListener('pointercancel', off);
   canvas.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') off(); });
 
-  // hint: a ghost brush sweeps once
+  // hint: one ghost stroke across the crown
   function ghostSweep() {
     if (reduceMotion) return;
-    const start = performance.now(), dur = 2200;
+    const start = performance.now(), dur = 2000;
     const tick = now => {
       const t = (now - start) / dur;
       if (t > 1 || pointer.manual) { off(); return; }
-      pointer.on = true; pointer.amt = 0.05; pointer.r = W < 700 ? 50 : 70;
-      pointer.x = W * (0.45 + t * 0.5);
-      pointer.y = H * (0.3 + Math.sin(t * Math.PI * 2) * 0.08);
+      pointer.r = W < 700 ? 46 : 60;
+      movePointer(W * (0.3 + t * 0.4), hd.cy - hd.R * 0.4 + Math.sin(t * Math.PI) * hd.R * 0.5, 0.05);
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);

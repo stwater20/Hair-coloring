@@ -68,7 +68,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:200;o
 .hero-title{writing-mode:vertical-rl;font-size:clamp(48px,min(8.4vw,calc((100svh - 170px) / 5.4)),128px);letter-spacing:.06em;line-height:1.08;display:flex;flex-direction:column;gap:.12em;align-self:start}
 .hero-title span:last-child{color:var(--red);margin-top:1.1em}
 .hero-plate{display:flex;flex-direction:column;min-height:440px}
-.hero-plate canvas{flex:1;width:100%;min-height:360px;cursor:crosshair;touch-action:pan-y}
+.hero-plate canvas{flex:1;width:100%;min-height:360px;cursor:crosshair;touch-action:pan-y;background:radial-gradient(ellipse 70% 60% at 50% 38%,#8b877f 0%,#6a665f 55%,#4e4b46 100%)}
 .hero-plate figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0 0;background:var(--paper);color:var(--ink-2)}
 .plate-stat{font-family:var(--mono);font-size:13px;white-space:nowrap;color:var(--ink-2)}
 .plate-stat b{font-weight:500;color:var(--ink)}
