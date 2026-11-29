@@ -18,7 +18,7 @@ python3 -m http.server 5178
 然後打開 http://localhost:5178/
 
 ## 上線前
-1. 把 `index.html`、`robots.txt`、`sitemap.xml` 裡的 `https://example.com/` 換成正式網址。
+1. 目前網址設為 GitHub Pages：https://stwater20.github.io/Hair-coloring/ ，換網域時記得改 `index.html`、`robots.txt`、`sitemap.xml`。
 2. 重新產生分享圖（選用）：`python3 tools/make_og.py`（需 Pillow 與 macOS 內建中文字型）。
 3. 部署到任何靜態主機（GitHub Pages、Cloudflare Pages、Netlify、Vercel）。
 4. 到 Google Search Console 提交 sitemap，並請求索引首頁。
